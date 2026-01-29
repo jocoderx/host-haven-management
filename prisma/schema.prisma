@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id        String    @id @default(uuid())
+  name      String
+  email     String?   @unique
+  phone     String
+  address   String
+  createdAt DateTime  @default(now())
+  bookings  Booking[]
+}
+
+model Booking {
+  id           String    @id @default(uuid())
+  roomNo       String
+  daysOfStay   Int
+  basePrice    Float     @default(100.0)
+  checkInTime  DateTime  @default(now())
+  checkOutTime DateTime?
+  customerId   String
+  customer     Customer  @relation(fields: [customerId], references: [id])
+  invoice      Invoice?
+  createdAt    DateTime  @default(now())
+}
+
+model Invoice {
+  id          String   @id @default(uuid())
+  bookingId   String   @unique
+  booking     Booking  @relation(fields: [bookingId], references: [id])
+  totalAmount Float
+  status      String   @default("pending") // "pending", "paid"
+  issuedAt    DateTime @default(now())
+  paidAt      DateTime?
+}
+
+model ServiceRequest {
+  id          String   @id @default(uuid())
+  roomNo      String
+  requestType String   // "Housekeeping", "Maintenance", "Amenities", "Other", "Dining"
+  description String
+  status      String   @default("pending") // "pending", "in-progress", "completed"
+  priority    String   @default("normal") // "low", "normal", "high"
+  price       Float    @default(0.0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
